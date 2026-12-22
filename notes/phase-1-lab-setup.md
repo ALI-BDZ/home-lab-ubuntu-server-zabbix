@@ -14,8 +14,8 @@ status: completed
 
 # Phase 1 — Ubuntu Server VM & Host-Only Network
 
-> [!abstract] Goal
-> Build the foundation of the home lab: an **Ubuntu Server 24.04 LTS** virtual machine on **Oracle VirtualBox**, with two network interfaces — **NAT** for internet access and **Host-only** for a private Windows host ↔ VM network. This server will later host the **Zabbix** monitoring platform.
+> [!IMPORTANT]
+> **Goal.** Build the foundation of the home lab: an **Ubuntu Server 24.04 LTS** virtual machine on **Oracle VirtualBox**, with two network interfaces — **NAT** for internet access and **Host-only** for a private Windows host ↔ VM network. This server will later host the **Zabbix** monitoring platform.
 
 ## Lab inventory
 
@@ -34,12 +34,12 @@ status: completed
 flowchart LR
     Internet((Internet))
 
-    subgraph HOST["Windows host"]
+    subgraph HOST[Windows Host]
         NAT["VirtualBox NAT<br/>10.0.2.0/24 - gateway 10.0.2.2"]
         HO["VirtualBox Host-Only Ethernet Adapter<br/>192.168.56.1/24"]
     end
 
-    subgraph VM["VM: ubuntu-server - Ubuntu 24.04.5 LTS"]
+    subgraph VM[Ubuntu Server VM - ubuntu-server]
         E3["enp0s3 - Adapter 1<br/>10.0.2.15/24 (DHCP)"]
         E8["enp0s8 - Adapter 2<br/>192.168.56.10/24 (static)"]
     end
@@ -54,8 +54,8 @@ flowchart LR
 | Adapter 1 | NAT | `enp0s3` | `10.0.2.15/24` | DHCP (VirtualBox NAT) | Outbound internet: updates, package installs |
 | Adapter 2 | Host-only Adapter | `enp0s8` | `192.168.56.10/24` | Static (Netplan) | Private Windows host ↔ VM network |
 
-> [!note] Terminology
-> VirtualBox calls them **network adapters**; inside Linux each one appears as a **network interface** (`enp0s3`, `enp0s8`). `enp0s8` is a predictable interface name derived from its PCI bus/slot position (`en` = Ethernet, `p0` = bus 0, `s8` = slot 8).
+> [!NOTE]
+> **Terminology.** VirtualBox calls them **network adapters**; inside Linux each one appears as a **network interface** (`enp0s3`, `enp0s8`). `enp0s8` is a predictable interface name derived from its PCI bus/slot position (`en` = Ethernet, `p0` = bus 0, `s8` = slot 8).
 
 ---
 
@@ -82,8 +82,8 @@ What the errors teach us:
 - **`ifconfig`** belongs to the legacy **`net-tools`** package. Modern Ubuntu does not install it by default — the current replacement is **`ip`** from the **`iproute2`** package, which is already installed. That is why `ip a` works immediately, with no extra packages.
 - The install attempt was misspelled (`instaall`). The correct command is `sudo apt install net-tools` — but we only need `net-tools` if we specifically want the old `ifconfig`/`netstat` tools.
 
-> [!warning] Stay on Ubuntu 24.04 LTS for this lab
-> The banner advertises the newer **26.04.1 LTS** release. Moving to it requires a release upgrade (`sudo do-release-upgrade`), which `apt upgrade` does **not** perform. This lab stays on **24.04.5 LTS**.
+> [!WARNING]
+> **Stay on Ubuntu 24.04 LTS for this lab.** The banner advertises the newer **26.04.1 LTS** release. Moving to it requires a release upgrade (`sudo do-release-upgrade`), which `apt upgrade` does **not** perform. This lab stays on **24.04.5 LTS**.
 
 ### 2.1 Update and upgrade
 
@@ -111,8 +111,8 @@ sudo apt install -y openssh-server curl wget ca-certificates \
   htop tmux unzip gnupg lsb-release
 ```
 
-> [!tip] `iproute2` is already there
-> Ubuntu Server ships with `iproute2`, so `ip a` works before running the install command. It is listed above only to keep the toolset documented and reproducible.
+> [!TIP]
+> **`iproute2` is already installed.** Ubuntu Server ships with `iproute2`, so `ip a` works before running the install command. It is listed above only to keep the toolset documented and reproducible.
 
 ### 2.3 Verify the OS release
 
@@ -227,11 +227,11 @@ network:
 | `dhcp4: false` | Disable DHCPv4; the address is configured statically |
 | `addresses: 192.168.56.10/24` | Static IPv4 address with a `/24` prefix (`255.255.255.0`, usable hosts `.1`–`.254`) |
 
-> [!note] No gateway on purpose
-> `enp0s8` has no gateway or default route in this file, so it adds no default route. Internet traffic continues to use NAT on `enp0s3` (`10.0.2.15/24`), while the host-only adapter is used only for the private `192.168.56.0/24` network.
+> [!NOTE]
+> **No gateway on purpose.** `enp0s8` has no gateway or default route in this file, so it adds no default route. Internet traffic continues to use NAT on `enp0s3` (`10.0.2.15/24`), while the host-only adapter is used only for the private `192.168.56.0/24` network.
 
-> [!warning] YAML rules to remember
-> Use **spaces**, never tabs, and indent consistently (2 spaces per level). Do not repeat a key at the same level — that is why the second `dhcp4: false` from Figure 6 was removed.
+> [!WARNING]
+> **YAML rules to remember.** Use **spaces**, never tabs, and indent consistently (2 spaces per level). Do not repeat a key at the same level — that is why the second `dhcp4: false` from Figure 6 was removed.
 
 ### 5.1 Lock down file permissions
 
@@ -279,8 +279,8 @@ ip a
 - The `inet6 fe80::...` line is an automatically generated link-local IPv6 address; we do not need to configure it for this lab.
 - `enp0s3` keeps its NAT address `10.0.2.15/24` via DHCP.
 
-> [!tip] Shorter checks
-> `ip -br a` prints one compact line per interface. To check only the host-only interface: `ip a show enp0s8`.
+> [!TIP]
+> **Shorter checks.** `ip -br a` prints one compact line per interface. To check only the host-only interface: `ip a show enp0s8`.
 
 ### 6.2 From the Windows host
 
@@ -292,8 +292,8 @@ ping 192.168.56.10
 
 *Figure 8 — Connectivity test from the Windows host: 4 packets sent, 4 received, 0% loss, TTL 64.*
 
-> [!success] Result
-> The Windows host can reach the VM at **`192.168.56.10`** over the host-only network. Unified with the NAT adapter (for internet) and the static Netplan configuration, the network foundation for the lab is complete.
+> [!IMPORTANT]
+> **Result.** The Windows host can reach the VM at **`192.168.56.10`** over the host-only network. Together with the NAT adapter (for internet) and the static Netplan configuration, the network foundation for the lab is complete.
 
 ---
 
