@@ -78,7 +78,7 @@ sudo nano /etc/netplan/60-hostonly.yaml
 
 ![nano editing /etc/netplan/60-hostonly.yaml](../images/phase-1/06-netplan-hostonly-yaml.png)
 
-*The screenshot shows `dhcp4: false` twice by mistake. Duplicate keys are bad YAML — use the clean config below.*
+*The screenshot shows `dhcp4: false` twice by mistake. Use the clean config below.*
 
 ```yaml
 network:
@@ -137,3 +137,18 @@ ping 192.168.56.10
 ![Windows PowerShell ping to 192.168.56.10: 4 replies, 0% loss](../images/phase-1/08-ping-from-windows-host.png)
 
 *4 sent, 4 received, 0% loss — the host reaches the VM over the host-only network.*
+
+## 6. SSH
+
+```bash
+sudo apt install openssh-server
+sudo systemctl enable --now ssh
+```
+
+`systemctl` is how we enable services on our system.
+
+Now we connect from Windows to test SSH:
+
+![SSH connection from Windows to the Ubuntu server](../images/phase-1/09-ssh-connection.png)
+
+*Successfully connected to the server over SSH from Windows.*
