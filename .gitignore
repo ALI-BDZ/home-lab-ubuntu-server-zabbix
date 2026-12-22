@@ -1,0 +1,9 @@
+# Obsidian local vault state
+.obsidian/
+.trash/
+
+# OS / editor noise
+Thumbs.db
+Desktop.ini
+.DS_Store
+*~

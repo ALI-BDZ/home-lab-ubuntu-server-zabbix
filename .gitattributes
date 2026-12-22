@@ -1,0 +1,8 @@
+# Normalize text files to LF line endings
+* text=auto eol=lf
+
+# Keep images binary
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
