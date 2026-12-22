@@ -6,7 +6,6 @@ tags:
   - ubuntu-server
   - virtualbox
   - netplan
-  - zabbix
 ---
 
 # Home Lab — Phase 1: Ubuntu Server & Host-Only Network
@@ -17,11 +16,9 @@ Installed **Oracle VirtualBox** (type 2 hypervisor) on Windows to run the VM on 
 
 ## 2. First login, update & tools
 
-The login banner showed **45 pending updates** and a newer 26.04.1 LTS release. We stay on 24.04 LTS. I tried `ipconfig` (Windows command) and `ifconfig` (legacy `net-tools` command, not installed by default — use `ip a` instead):
+The login banner showed **45 pending updates** and a newer 26.04.1 LTS release. We stay on 24.04 LTS.
 
-![First login and failed ipconfig / ifconfig commands](../images/phase-1/01-ubuntu-login-net-tools-missing.png)
-
-*Last line has a typo: `apt instaall` → `apt install`. `ip a` comes from `iproute2`, which is already installed.*
+![Ubuntu Server first login banner](../images/phase-1/01-ubuntu-first-login.png)
 
 Update and upgrade first:
 
@@ -140,5 +137,3 @@ ping 192.168.56.10
 ![Windows PowerShell ping to 192.168.56.10: 4 replies, 0% loss](../images/phase-1/08-ping-from-windows-host.png)
 
 *4 sent, 4 received, 0% loss — the host reaches the VM over the host-only network.*
-
-**Next:** install Zabbix.
