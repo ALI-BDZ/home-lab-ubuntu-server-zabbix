@@ -11,6 +11,23 @@ Notes from my home lab: an **Ubuntu Server 24.04.5 LTS** VM on VirtualBox (NAT +
 
 ![Phase 1: enp0s8 UP with 192.168.56.10/24](images/phase-1/07-ip-a-host-only-up.png)
 
+## How the pieces fit together
+
+The VM uses two VirtualBox adapters because they do different jobs. Adapter 1 is attached to NAT and gets `10.0.2.15/24` by DHCP, which gives the guest outbound internet access for package installs. Adapter 2 is attached to the Host-only network and gets a static address, `192.168.56.10/24`, so the Windows host can reach the VM for SSH and the Zabbix web interface without exposing those services to the LAN.
+
+The Host-only interface is configured in `/etc/netplan/60-hostonly.yaml` with `renderer: networkd`, a MAC match for Adapter 2, `dhcp4: false` and the static address. The file is owned by `root:root` with mode `600`. It has no gateway on purpose, so outbound traffic continues to use the NAT interface.
+
+Zabbix is split across four services:
+
+| Component | Role |
+|-----------|------|
+| `mariadb` | Stores the Zabbix configuration, history and trends in the `zabbix` database |
+| `zabbix-server` | Polls and receives monitoring data, evaluates triggers and writes to MariaDB |
+| `zabbix-agent2` | Collects host metrics from the Ubuntu server for the Zabbix server |
+| `apache2` + `zabbix-frontend-php` | Serves the web dashboard at `http://192.168.56.10/zabbix` |
+
+The setup was checked at each layer: `ip a` shows both interfaces with the expected addresses, `ping 192.168.56.10` from Windows returns replies, SSH from Windows succeeds, `systemctl status mariadb` shows the service enabled and running, and the Zabbix dashboard lists the `Zabbix server` host as available. The detailed commands and screenshots for each step are in the phase notes.
+
 ## Repo layout
 
 ```text
