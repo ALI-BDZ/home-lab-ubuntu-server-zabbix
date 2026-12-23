@@ -1,5 +1,5 @@
 ---
-title: "Home Lab — Phase 1: Ubuntu Server & Host-Only Network"
+title: "Home Lab — Phase 1: Ubuntu Server VM, VirtualBox Adapters & Netplan"
 date: 2026-12-22
 tags:
   - homelab
@@ -8,7 +8,7 @@ tags:
   - netplan
 ---
 
-# Home Lab — Phase 1: Ubuntu Server & Host-Only Network
+# Home Lab — Phase 1: Ubuntu Server VM, VirtualBox Adapters & Netplan
 
 ## 1. VirtualBox + Ubuntu Server
 
@@ -152,3 +152,11 @@ Now we connect from Windows to test SSH:
 ![SSH connection from Windows to the Ubuntu server](../images/phase-1/09-ssh-connection.png)
 
 *Successfully connected to the server over SSH from Windows.*
+
+## 7. Clean snapshot
+
+Before installing Zabbix, take a snapshot of the powered-off VM as `clean-ubuntu-install` — a clean Ubuntu Server baseline for cloning and rollback.
+
+![VirtualBox snapshot manager showing the clean-ubuntu-install snapshot](../images/phase-1/10-virtualbox-snapshot-clean-ubuntu-install.png)
+
+*VM powered off; snapshot `clean-ubuntu-install` taken before Phase 2.*
